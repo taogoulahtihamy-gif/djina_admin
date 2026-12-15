@@ -522,22 +522,7 @@ function Topbar({
      CHARGEMENT INITIAL + POLLING
   ===================================================== */
 
-  useEffect(() => {
-    loadNotifications()
-
-    const timer =
-      window.setInterval(
-        loadNotifications,
-        30_000,
-      )
-
-    return () =>
-      window.clearInterval(
-        timer,
-      )
-  }, [
-    loadNotifications,
-  ])
+  // Notifications are fetched on demand when the bell is opened.
 
 
   /* =====================================================
@@ -555,8 +540,6 @@ function Topbar({
           async (
             realtimeEvent,
           ) => {
-            await loadNotifications()
-
             window.dispatchEvent(
               new CustomEvent(
                 'djina:realtime',
@@ -582,12 +565,7 @@ function Topbar({
      CHANGEMENT DE PAGE
   ===================================================== */
 
-  useEffect(() => {
-    loadNotifications()
-  }, [
-    location.pathname,
-    loadNotifications,
-  ])
+
 
 
   /* =====================================================
