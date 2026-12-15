@@ -114,8 +114,9 @@ button {
 }
 
 .sidebar-subtitle {
-  margin-top: 4px;
-  margin-inline-start: 7px;
+  margin-top: 8px;
+  margin-inline-start: 0;
+  text-align: center;
   color: rgba(255, 255, 255, 0.52);
   font-size: 11px;
   letter-spacing: 0.025em;
