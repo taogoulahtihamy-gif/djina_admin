@@ -42,7 +42,29 @@ async function refreshAccessToken() {
   return true
 }
 
-export async function apiRequest(path, options = {}) {
+const pendingReads = new Map()
+let refreshInFlight = null
+
+function refreshOnce() {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshAccessToken().finally(() => { refreshInFlight = null })
+  }
+  return refreshInFlight
+}
+
+export function apiRequest(path, options = {}) {
+  const method = (options.method || 'GET').toUpperCase()
+  if (method !== 'GET' || options.signal || options.headers || options.body) {
+    return executeRequest(path, options)
+  }
+  const key = JSON.stringify([path, options, getAccessToken()])
+  if (pendingReads.has(key)) return pendingReads.get(key)
+  const pending = executeRequest(path, options).finally(() => pendingReads.delete(key))
+  pendingReads.set(key, pending)
+  return pending
+}
+
+async function executeRequest(path, options = {}) {
   const { auth = true, retryOnUnauthorized = true, headers, ...fetchOptions } = options
   const requestHeaders = new Headers(headers)
   const access = getAccessToken()
@@ -59,8 +81,8 @@ export async function apiRequest(path, options = {}) {
     throw new ApiError('Impossible de joindre le serveur. Réessayez dans quelques instants.', { code: 'NETWORK_ERROR' })
   }
 
-  if (response.status === 401 && auth && retryOnUnauthorized && await refreshAccessToken()) {
-    return apiRequest(path, { ...options, retryOnUnauthorized: false })
+  if (response.status === 401 && auth && retryOnUnauthorized && await refreshOnce()) {
+    return executeRequest(path, { ...options, retryOnUnauthorized: false })
   }
 
   const data = await parseResponse(response)
