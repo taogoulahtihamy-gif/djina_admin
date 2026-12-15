@@ -1,3 +1,4 @@
+import { apiRequest } from './api'
 import { getSettings } from './settingService'
 import { getComplaints } from './complaintService'
 import { getPayments } from './paymentService'
@@ -59,7 +60,7 @@ function getPreferences(settings, userId) {
   }
 }
 
-export async function getAdminNotifications(
+async function getLegacyAdminNotifications(
   userId,
 ) {
   if (!userId) {
@@ -222,5 +223,17 @@ export async function getAdminNotifications(
     total,
     items,
     preferences,
+  }
+}
+
+export async function getAdminNotifications(userId) {
+  if (!userId) return { total: 0, items: [] }
+  try {
+    return await apiRequest('/api/notifications/admin-summary/')
+  } catch (error) {
+    if (error.status === 404 || error.response?.status === 404) {
+      return getLegacyAdminNotifications(userId)
+    }
+    throw error
   }
 }
