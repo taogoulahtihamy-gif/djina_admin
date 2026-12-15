@@ -522,7 +522,17 @@ function Topbar({
      CHARGEMENT INITIAL + POLLING
   ===================================================== */
 
-  // Notifications are fetched on demand when the bell is opened.
+  useEffect(() => {
+    loadNotifications()
+    const timer = window.setInterval(loadNotifications, 60_000)
+    return () => window.clearInterval(timer)
+  }, [loadNotifications])
+
+  const notificationTimer = useRef(null)
+  useEffect(() => () => {
+    window.clearTimeout(notificationTimer.current)
+    notificationTimer.current = null
+  }, [userId])
 
 
   /* =====================================================
@@ -540,6 +550,12 @@ function Topbar({
           async (
             realtimeEvent,
           ) => {
+            if (!notificationTimer.current) {
+              notificationTimer.current = window.setTimeout(() => {
+                notificationTimer.current = null
+                loadNotifications()
+              }, 1500)
+            }
             window.dispatchEvent(
               new CustomEvent(
                 'djina:realtime',
